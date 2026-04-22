@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElectriVe NZ — Electrified Vehicle Intelligence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0e1a;
+    --bg-2: #131a2b;
+    --card: #18213a;
+    --border: #233050;
+    --text: #e7ecf5;
+    --muted: #8892a8;
+    --accent: #00d4ff;
+    --accent-2: #00ff9d;
+    --accent-3: #b685ff;
+    --danger: #ff5a7a;
+    --warn: #ffb84d;
+  }
+  body.light {
+    --bg: #f6f8fc;
+    --bg-2: #ffffff;
+    --card: #ffffff;
+    --border: #e3e8f2;
+    --text: #111826;
+    --muted: #5b6778;
+    --accent: #0085b6;
+    --accent-2: #00a870;
+    --accent-3: #7649d6;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    transition: background 0.25s, color 0.25s;
+  }
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto; padding: 0.9rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .logo {
+    font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-3));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .logo-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 0 10px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.3); opacity: 0.6; } }
+
+  nav {
+    display: flex; gap: 1.5rem; align-items: center;
+  }
+  nav a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.9rem; font-weight: 600;
+    padding: 0.4rem 0;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  nav a:hover { color: var(--text); border-bottom-color: var(--accent); }
+
+  .theme-btn {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); cursor: pointer;
+    width: 40px; height: 40px; border-radius: 10px;
+    font-size: 1rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+
+  @media (max-width: 720px) {
+    nav { display: none; }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 5rem 0 3rem;
+    background:
+      radial-gradient(ellipse 900px 500px at 80% -10%, color-mix(in srgb, var(--accent-3) 20%, transparent), transparent 60%),
+      radial-gradient(ellipse 700px 400px at 10% 100%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 60%);
+  }
+  .hero-kicker {
+    display: inline-block;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    margin-bottom: 1.2rem;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800; letter-spacing: -1.5px;
+    margin-bottom: 1rem; line-height: 1.05;
+    max-width: 900px;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--accent-3));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--muted); font-size: 1.08rem;
+    max-width: 640px; margin-bottom: 2rem;
+  }
+  .hero-cta { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+
+  .btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0a0e1a; border: none;
+    padding: 0.7rem 1.4rem; border-radius: 10px;
+    font-weight: 700; font-size: 0.9rem; cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); box-shadow: none; }
+
+  /* Stats strip */
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem; margin-top: 2.5rem;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 1.1rem 1.25rem; border-radius: 12px;
+  }
+  .stat-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-value {
+    font-size: 1.6rem; font-weight: 700; margin-top: 0.25rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Section heading */
+  section.block { padding: 4rem 0; }
+  .section-head { margin-bottom: 2rem; }
+  .section-head h2 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800; letter-spacing: -0.5px;
+  }
+  .section-head p { color: var(--muted); margin-top: 0.4rem; max-width: 640px; }
+
+  /* Filter toolbar */
+  .toolbar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem;
+    display: flex; flex-wrap: wrap; gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .toolbar > input, .toolbar > select {
+    background: var(--bg-2); border: 1px solid var(--border);
+    color: var(--text); padding: 0.7rem 0.9rem;
+    border-radius: 8px; font-size: 0.9rem;
+    font-family: inherit;
+    flex: 1 1 160px; min-width: 0;
+  }
+  .toolbar input[type=search] { flex: 2 1 260px; }
+  .toolbar > input:focus, .toolbar > select:focus { outline: none; border-color: var(--accent); }
+  .price-range {
+    flex: 1 1 100%;
+    display: flex; align-items: center; gap: 1rem;
+    padding-top: 0.5rem;
+  }
+  .price-range label {
+    font-size: 0.8rem; color: var(--muted);
+    min-width: 70px;
+  }
+  .price-range input[type=range] {
+    flex: 1; accent-color: var(--accent);
+  }
+  .price-range .value { font-weight: 700; color: var(--accent); min-width: 90px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .result-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem; color: var(--muted); font-size: 0.85rem;
+  }
+
+  /* Vehicle grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 14px 44px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .card.best-value { border-color: var(--accent-2); }
+  .card.best-hybrid { border-color: var(--warn); }
+
+  /* Inline best-value banner in the card body (above specs row) */
+  .best-banner {
+    display: inline-flex; align-items: center; gap: 0.3rem;
+    padding: 0.3rem 0.65rem; border-radius: 999px;
+    font-size: 0.65rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin: 0.4rem 0 0.2rem;
+    align-self: flex-start;
+  }
+  .best-banner.ev  { background: var(--accent-2); color: #0a0e1a; }
+  .best-banner.hev { background: var(--warn); color: #0a0e1a; }
+
+  /* Powertrain pill (top-left of card) */
+  .powertrain-pill {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    padding: 0.3rem 0.65rem; border-radius: 999px;
+    font-size: 0.65rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: #0a0e1a;
+    backdrop-filter: blur(4px);
+  }
+  .powertrain-pill.bev  { background: var(--accent); }
+  .powertrain-pill.phev { background: var(--accent-3); color: #fff; }
+  .powertrain-pill.hev  { background: var(--warn); }
+
+  .carousel {
+    position: relative; width: 100%; aspect-ratio: 16 / 10;
+    background: var(--bg-2); overflow: hidden;
+  }
+  .carousel-track { position: absolute; inset: 0; }
+  .carousel img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transition: opacity 0.5s ease-in-out;
+  }
+  .carousel img.active { opacity: 1; }
+  .carousel-loading {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 0.85rem; gap: 0.5rem;
+  }
+  .carousel-loading::before {
+    content: ''; width: 22px; height: 22px;
+    border: 2px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .carousel-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.55); color: white;
+    border: none; width: 36px; height: 36px; border-radius: 50%;
+    cursor: pointer; font-size: 1rem; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s, background 0.2s;
+  }
+  .carousel:hover .carousel-arrow { opacity: 1; }
+  .carousel-arrow:hover { background: rgba(0, 0, 0, 0.85); }
+  .carousel-arrow.prev { left: 8px; }
+  .carousel-arrow.next { right: 8px; }
+
+  .carousel-dots {
+    position: absolute; bottom: 10px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 2;
+  }
+  .carousel-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .carousel-dot.active { background: var(--accent); width: 20px; border-radius: 4px; }
+
+  .badge {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 0.3rem 0.7rem; border-radius: 999px;
+    font-size: 0.68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    backdrop-filter: blur(4px);
+  }
+
+  .card-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+  .card-brand {
+    color: var(--accent); font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700;
+  }
+  .card-title { font-size: 1.3rem; font-weight: 700; margin: 0.3rem 0 0.1rem; }
+  .card-variant { color: var(--muted); font-size: 0.85rem; }
+
+  .specs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem; margin: 1rem 0;
+    padding: 0.9rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .spec { text-align: center; }
+  .spec-label { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .spec-value { font-weight: 700; font-size: 0.95rem; margin-top: 0.2rem; }
+
+  .value-bar {
+    margin: 0.2rem 0 0.9rem;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 0.75rem;
+  }
+  .value-bar-label { color: var(--muted); }
+  .value-bar-track {
+    flex: 1; height: 4px; background: var(--border);
+    border-radius: 2px; margin: 0 0.6rem;
+    overflow: hidden; position: relative;
+  }
+  .value-bar-fill {
+    position: absolute; inset: 0 auto 0 0;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    border-radius: 2px;
+  }
+
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: auto; padding-top: 0.5rem;
+  }
+  .price { font-size: 1.4rem; font-weight: 700; color: var(--accent-2); }
+  .price-label { font-size: 0.7rem; color: var(--muted); display: block; }
+
+  /* Analytics */
+  .charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 1.5rem;
+  }
+  .chart-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem;
+  }
+  .chart-card h3 {
+    font-size: 1rem; font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .chart-card .chart-sub { color: var(--muted); font-size: 0.82rem; margin-bottom: 1rem; }
+  .chart-wrap { position: relative; height: 280px; }
+
+  /* Insights grid */
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .insight {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.25rem;
+  }
+  .insight-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--accent);
+    font-size: 1.1rem; margin-bottom: 0.6rem;
+  }
+  .insight h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .insight p { color: var(--muted); font-size: 0.85rem; }
+  .insight strong { color: var(--text); }
+
+  /* Modal */
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(5, 8, 16, 0.85);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 1rem;
+    backdrop-filter: blur(6px);
+  }
+  .modal.open { display: flex; }
+  .modal-inner {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; max-width: 900px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 0.75rem; right: 0.75rem;
+    background: rgba(0, 0, 0, 0.6); color: white;
+    border: none; width: 36px; height: 36px; border-radius: 50%;
+    cursor: pointer; font-size: 1.2rem; z-index: 10;
+  }
+  .modal-specs-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 0.8rem; padding: 0 1.5rem 1.5rem;
+  }
+  .modal-spec {
+    background: var(--bg-2); padding: 0.9rem; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .modal-spec-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .modal-spec-value { font-weight: 700; font-size: 1.05rem; margin-top: 0.25rem; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 0 3rem;
+    color: var(--muted); font-size: 0.85rem;
+    text-align: center;
+  }
+  footer strong { color: var(--text); }
+  footer a { color: var(--accent); text-decoration: none; }
+
+  .empty { grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--muted); }
+
+  /* Compare toggle on each card */
+  .card .compare-toggle {
+    position: absolute; top: 12px; right: 12px; z-index: 3;
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.3rem 0.65rem; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 600;
+    cursor: pointer; user-select: none;
+    backdrop-filter: blur(4px);
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .card .compare-toggle:hover { border-color: var(--accent); }
+  .card .compare-toggle.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0e1a;
+  }
+  .card .compare-toggle[aria-disabled="true"] {
+    opacity: 0.45; cursor: not-allowed;
+  }
+  /* (best-value badge is now an inline banner in card body, see .best-banner) */
+
+  /* Sticky compare bar */
+  .compare-bar {
+    position: fixed; left: 50%; bottom: 0;
+    transform: translate(-50%, 120%);
+    transition: transform 0.3s ease;
+    max-width: 1100px; width: calc(100% - 2rem);
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.35);
+    padding: 0.9rem 1.2rem;
+    display: flex; align-items: center; gap: 1rem;
+    z-index: 900;
+  }
+  .compare-bar.visible { transform: translate(-50%, 0); }
+  .compare-bar-count {
+    font-weight: 700; font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  .compare-bar-chips {
+    display: flex; gap: 0.5rem; flex: 1;
+    overflow-x: auto; padding-bottom: 2px;
+  }
+  .compare-chip {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: var(--bg-2); border: 1px solid var(--border);
+    padding: 0.35rem 0.6rem; border-radius: 999px;
+    font-size: 0.8rem; white-space: nowrap;
+  }
+  .compare-chip button {
+    background: none; border: none; color: var(--muted);
+    cursor: pointer; font-size: 0.9rem; padding: 0 0.1rem;
+    line-height: 1;
+  }
+  .compare-chip button:hover { color: var(--danger); }
+  .compare-bar-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+  /* Compare modal */
+  .compare-modal-inner {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; max-width: 1100px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+    position: relative;
+  }
+  .compare-thumbs {
+    display: grid;
+    grid-template-columns: 140px repeat(var(--cmp-cols, 2), minmax(0, 1fr));
+    gap: 0; padding: 1.5rem 1.5rem 0;
+    align-items: end;
+  }
+  .compare-thumbs .label { color: var(--muted); font-size: 0.8rem; }
+  .compare-thumb {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--bg-2); border-radius: 10px;
+    overflow: hidden; margin: 0 0.4rem;
+  }
+  .compare-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .compare-thumb .remove {
+    position: absolute; top: 6px; right: 6px;
+    background: rgba(0,0,0,0.65); color: white;
+    border: none; border-radius: 50%;
+    width: 26px; height: 26px; cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .compare-thumb-name {
+    text-align: center; padding: 0.5rem 0.25rem 0;
+  }
+  .compare-thumb-name .brand { color: var(--accent); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .compare-thumb-name .model { font-weight: 700; font-size: 0.95rem; margin-top: 0.15rem; }
+  .compare-table {
+    width: 100%; border-collapse: collapse;
+    margin: 1rem 0 1.5rem;
+  }
+  .compare-table th, .compare-table td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+    text-align: center;
+  }
+  .compare-table th:first-child, .compare-table td:first-child {
+    text-align: left;
+    color: var(--muted); font-weight: 600;
+    width: 160px;
+  }
+  .compare-table tr:hover td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .compare-table .best { color: var(--accent-2); font-weight: 700; }
+
+  @media (max-width: 720px) {
+    .compare-thumbs { grid-template-columns: 1fr; gap: 0.5rem; }
+    .compare-thumbs .label { display: none; }
+    .compare-table th:first-child, .compare-table td:first-child { width: auto; }
+    .compare-table th, .compare-table td { padding: 0.5rem 0.4rem; font-size: 0.8rem; }
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.92);
+    display: none; align-items: center; justify-content: center;
+    z-index: 2000; padding: 2rem;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-stage {
+    position: relative; width: 100%; height: 100%;
+    max-width: 1400px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lightbox img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain; border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .lightbox-meta {
+    position: absolute; bottom: -2.4rem; left: 0; right: 0;
+    color: white; font-size: 0.9rem; text-align: center;
+    opacity: 0.9;
+  }
+  .lightbox-close {
+    position: absolute; top: -2.5rem; right: 0;
+    background: rgba(255,255,255,0.15); color: white;
+    border: none; width: 40px; height: 40px; border-radius: 50%;
+    cursor: pointer; font-size: 1.3rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lightbox-close:hover { background: rgba(255,255,255,0.3); }
+  .lightbox-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.12); color: white;
+    border: none; width: 52px; height: 52px; border-radius: 50%;
+    cursor: pointer; font-size: 1.6rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .lightbox-arrow:hover { background: rgba(255,255,255,0.28); }
+  .lightbox-arrow.prev { left: -1.5rem; }
+  .lightbox-arrow.next { right: -1.5rem; }
+  @media (max-width: 720px) {
+    .lightbox-arrow.prev { left: 0.5rem; }
+    .lightbox-arrow.next { right: 0.5rem; }
+  }
+  .carousel img { cursor: zoom-in; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-dot"></span>
+      ElectriVe NZ <span style="font-weight:500; color:var(--muted); font-size:0.85rem; margin-left:0.4rem;">Advanced</span>
+    </div>
+    <nav>
+      <a href="#vehicles">Vehicles</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#insights">Insights</a>
+      <a href="index.html">Classic view</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <span class="hero-kicker">NZ Market Intelligence · Updated <span id="lastVerified">—</span></span>
+    <h1>Every electrified vehicle in New Zealand, <span class="grad">analysed.</span></h1>
+    <p>Compare specs, range and NZD pricing across electric, plug-in hybrid and hybrid vehicles — all on one page. Live photos, market analytics and dual value scoring for pure-EV and hybrid categories.</p>
+    <div class="hero-cta">
+      <a href="#vehicles" class="btn">Browse vehicles →</a>
+      <a href="#analytics" class="btn btn-ghost">See analytics</a>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<section class="block" id="vehicles">
+  <div class="container">
+    <div class="section-head">
+      <h2>Premium Electrified Collection</h2>
+      <p>Search, filter and sort every electrified vehicle on sale in NZ — BEV, PHEV and HEV. Two value scores highlight the best pure-EV and best hybrid picks.</p>
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search by brand or model…">
+      <select id="powertrainFilter">
+        <option value="">All powertrains</option>
+        <option value="BEV">Electric (BEV)</option>
+        <option value="PHEV">Plug-in hybrid (PHEV)</option>
+        <option value="HEV">Hybrid (HEV)</option>
+      </select>
+      <select id="brandFilter"><option value="">All brands</option></select>
+      <select id="bodyFilter"><option value="">All body types</option></select>
+      <select id="drivetrainFilter"><option value="">All drivetrains</option></select>
+      <select id="seatsFilter"><option value="">All seat counts</option></select>
+      <select id="sort">
+        <option value="value-desc">Best value first</option>
+        <option value="price-asc">Price: low → high</option>
+        <option value="price-desc">Price: high → low</option>
+        <option value="range-desc">Range: longest first</option>
+        <option value="accel-asc">Fastest 0–100</option>
+        <option value="name">Name (A–Z)</option>
+      </select>
+      <div class="price-range">
+        <label>Max price</label>
+        <input type="range" id="priceMax" min="30000" max="300000" step="1000" value="300000">
+        <div class="value" id="priceMaxValue">Any</div>
+      </div>
+    </div>
+
+    <div class="result-meta">
+      <span id="resultCount">—</span>
+      <span>Photos via Wikipedia / Wikimedia Commons</span>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="block" id="analytics" style="background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container">
+    <div class="section-head">
+      <h2>Market Analytics</h2>
+      <p>Cross-reference price, range and efficiency across the full NZ EV lineup.</p>
+    </div>
+    <div class="charts">
+      <div class="chart-card">
+        <h3>BEV: Price vs Range</h3>
+        <div class="chart-sub">Each dot is one BEV. Upper-left = longer range for less money. Hybrids excluded — their range isn't comparable.</div>
+        <div class="chart-wrap"><canvas id="scatterChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>BEV: Average Range by Brand</h3>
+        <div class="chart-sub">Mean WLTP range (km) across each brand's BEV lineup.</div>
+        <div class="chart-wrap"><canvas id="brandChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Price Distribution (all powertrains)</h3>
+        <div class="chart-sub">How many models fall in each NZD price bracket.</div>
+        <div class="chart-wrap"><canvas id="priceHistChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Powertrain Mix</h3>
+        <div class="chart-sub">Share of the NZ lineup by powertrain.</div>
+        <div class="chart-wrap"><canvas id="bodyChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="insights">
+  <div class="container">
+    <div class="section-head">
+      <h2>At-a-glance Insights</h2>
+      <p>Auto-generated from the live dataset — no guesswork.</p>
+    </div>
+    <div class="insights" id="insightsGrid"></div>
+  </div>
+</section>
+
+<div class="modal" id="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-inner" id="modalInner"></div>
+</div>
+
+<div class="modal" id="compareModal" onclick="if(event.target===this) closeCompareModal()">
+  <div class="compare-modal-inner" id="compareModalInner"></div>
+</div>
+
+<div class="compare-bar" id="compareBar" aria-live="polite">
+  <div class="compare-bar-count" id="compareBarCount">0 selected</div>
+  <div class="compare-bar-chips" id="compareBarChips"></div>
+  <div class="compare-bar-actions">
+    <button class="btn btn-ghost" onclick="clearCompare()">Clear</button>
+    <button class="btn" id="compareBarBtn" onclick="openCompareModal()" disabled>Compare</button>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+  <div class="lightbox-stage">
+    <button class="lightbox-close" onclick="closeLightbox()" aria-label="Close">×</button>
+    <button class="lightbox-arrow prev" onclick="lightboxStep(-1)" aria-label="Previous">‹</button>
+    <img id="lightboxImg" alt="">
+    <button class="lightbox-arrow next" onclick="lightboxStep(1)" aria-label="Next">›</button>
+    <div class="lightbox-meta" id="lightboxMeta"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>Data last verified <strong id="lastVerifiedFooter">—</strong>. Prices are indicative NZD RRP. Always confirm with the manufacturer's NZ website.</p>
+    <p style="margin-top: 0.5rem;">Images courtesy of <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikipedia / Wikimedia Commons</a> contributors. · <a href="index.html">Classic view</a></p>
+  </div>
+</footer>
+
+<script src="cars.js?v=3"></script>
+<script>
+  // ---------- Theme ----------
+  const themeBtn = document.getElementById('themeBtn');
+  function applyTheme(t) {
+    document.body.classList.toggle('light', t === 'light');
+    themeBtn.textContent = t === 'light' ? '☀️' : '🌙';
+  }
+  applyTheme(localStorage.getItem('theme') || 'dark');
+  themeBtn.addEventListener('click', () => {
+    const next = document.body.classList.contains('light') ? 'dark' : 'light';
+    localStorage.setItem('theme', next);
+    applyTheme(next);
+    // Charts need re-render to pick up new colours
+    renderAllCharts();
+  });
+
+  // ---------- Meta ----------
+  document.getElementById('lastVerified').textContent = DATA_META.lastVerified;
+  document.getElementById('lastVerifiedFooter').textContent = DATA_META.lastVerified;
+
+  // ---------- Derived data ----------
+  function money(n) { return 'NZ$' + n.toLocaleString(); }
+
+  // Value score: km of useful range per NZ$1,000.
+  // - BEV: electric (= total) range
+  // - PHEV: electric-only range (what matters for commute)
+  // - HEV: combined petrol+electric range
+  function valueScore(car) {
+    const priceK = car.priceNZD / 1000;
+    if (car.powertrain === 'BEV') return car.rangeKm / priceK;
+    if (car.powertrain === 'PHEV') return (car.electricRangeKm || 0) / priceK;
+    if (car.powertrain === 'HEV') return (car.combinedRangeKm || 0) / priceK;
+    return 0;
+  }
+
+  const valueScores = CARS.map(valueScore);
+  const maxValue = Math.max(...valueScores);
+  const minValue = Math.min(...valueScores.filter(v => v > 0));
+
+  // Best value picks — one for electric, one for hybrid
+  const bevScores = CARS.map((c, i) => c.powertrain === 'BEV' ? { i, s: valueScores[i] } : null).filter(Boolean);
+  const hybridScores = CARS.map((c, i) => (c.powertrain === 'PHEV' || c.powertrain === 'HEV') ? { i, s: valueScores[i] } : null).filter(Boolean);
+  const bestEvId = bevScores.length ? CARS[bevScores.sort((a,b) => b.s - a.s)[0].i].id : null;
+  const bestHybridId = hybridScores.length ? CARS[hybridScores.sort((a,b) => b.s - a.s)[0].i].id : null;
+
+  // ---------- Filters ----------
+  const brandFilter = document.getElementById('brandFilter');
+  const bodyFilter = document.getElementById('bodyFilter');
+  const sortSelect = document.getElementById('sort');
+  const searchInput = document.getElementById('search');
+  const priceMax = document.getElementById('priceMax');
+  const priceMaxValue = document.getElementById('priceMaxValue');
+
+  const drivetrainFilter = document.getElementById('drivetrainFilter');
+  const seatsFilter = document.getElementById('seatsFilter');
+  const powertrainFilter = document.getElementById('powertrainFilter');
+
+  [...new Set(CARS.map(c => c.brand))].sort().forEach(b => brandFilter.add(new Option(b, b)));
+  [...new Set(CARS.map(c => c.bodyType))].sort().forEach(b => bodyFilter.add(new Option(b, b)));
+  [...new Set(CARS.map(c => c.drivetrain))].sort().forEach(d => drivetrainFilter.add(new Option(d, d)));
+  [...new Set(CARS.map(c => c.seats))].sort((a,b)=>a-b).forEach(s => seatsFilter.add(new Option(s + ' seats', s)));
+
+  const priceCeiling = Math.ceil(Math.max(...CARS.map(c => c.priceNZD)) / 1000) * 1000;
+  priceMax.max = priceCeiling;
+  priceMax.value = priceCeiling;
+
+  function updatePriceMaxLabel() {
+    const v = Number(priceMax.value);
+    priceMaxValue.textContent = v >= priceCeiling ? 'Any' : money(v);
+  }
+  updatePriceMaxLabel();
+
+  // ---------- Stats ----------
+  const statsEl = document.getElementById('stats');
+  const bevCars = CARS.filter(c => c.powertrain === 'BEV');
+  const phevCars = CARS.filter(c => c.powertrain === 'PHEV');
+  const hevCars = CARS.filter(c => c.powertrain === 'HEV');
+  const stats = [
+    { label: 'Models', value: CARS.length },
+    { label: 'Electric (BEV)', value: bevCars.length },
+    { label: 'Plug-in (PHEV)', value: phevCars.length },
+    { label: 'Hybrid (HEV)', value: hevCars.length },
+    { label: 'Cheapest', value: money(Math.min(...CARS.map(c => c.priceNZD))) },
+  ];
+  statsEl.innerHTML = stats.map(s => `
+    <div class="stat">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.value}</div>
+    </div>
+  `).join('');
+
+  // ---------- Carousel (live Wikipedia images) ----------
+  const imageCache = new Map();
+  // Files whose name contains any of these words are skipped — they're usually
+  // not photos of the car (people shots, sketches, factory/assembly lines, etc.).
+  const BAD_KEYWORDS = [
+    'logo', 'icon', 'diagram', 'schematic', 'map', 'chart',
+    'sketch', 'drawing', 'concept', 'prototype', 'rendering',
+    'people', 'crowd', 'queue', 'line_to', 'event', 'unveil',
+    'reveal', 'presentation', 'press_conference', 'auto_show',
+    'factory', 'assembly', 'production_line', 'manufacturing',
+    'supercharger', 'charging_station', 'ceo', 'elon',
+    'interior_schema', 'patent', 'spy_shot',
+  ];
+  async function fetchCarImages(wikiTitle) {
+    if (imageCache.has(wikiTitle)) return imageCache.get(wikiTitle);
+    const url = `https://en.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(wikiTitle)}`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('status ' + res.status);
+      const data = await res.json();
+      const imgs = (data.items || [])
+        .filter(it => {
+          if (it.type !== 'image') return false;
+          if (!it.srcset || it.srcset.length === 0) return false;
+          if (it.showInGallery === false) return false;
+          const t = (it.title || '').toLowerCase();
+          if (t.endsWith('.svg')) return false;
+          if (BAD_KEYWORDS.some(kw => t.includes(kw))) return false;
+          return true;
+        })
+        .slice(0, 6)
+        .map(it => {
+          const best = it.srcset[it.srcset.length - 1].src;
+          return best.startsWith('//') ? 'https:' + best : best;
+        });
+      imageCache.set(wikiTitle, imgs);
+      return imgs;
+    } catch (e) {
+      console.warn('Image fetch failed for', wikiTitle, e);
+      imageCache.set(wikiTitle, []);
+      return [];
+    }
+  }
+
+  function placeholderSVG(label) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'>
+      <rect width='400' height='250' fill='#131a2b'/>
+      <text x='50%' y='50%' fill='#8892a8' font-family='sans-serif' font-size='16' text-anchor='middle' dominant-baseline='middle'>${label}</text>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  async function setupCarousel(container, car) {
+    const track = container.querySelector('.carousel-track');
+    const dots = container.querySelector('.carousel-dots');
+    const loading = container.querySelector('.carousel-loading');
+
+    // Start with the per-vehicle hero image from Drive Electric (guaranteed match),
+    // then append any extra Wikipedia photos where the wikiTitle resolves.
+    const wikiImages = await fetchCarImages(car.wikiTitle);
+    loading.remove();
+
+    const imgList = [];
+    if (car.heroImage) imgList.push(car.heroImage);
+    for (const src of wikiImages) {
+      if (!imgList.includes(src)) imgList.push(src);
+    }
+    const isReal = imgList.length > 0;
+    if (!isReal) imgList.push(placeholderSVG(car.brand + ' ' + car.model));
+
+    track.innerHTML = imgList.map((src, i) => `
+      <img src="${src}" alt="${car.brand} ${car.model} photo ${i+1}"
+           class="${i === 0 ? 'active' : ''}" loading="lazy"
+           onerror="this.style.display='none'">
+    `).join('');
+
+    if (imgList.length > 1) {
+      dots.innerHTML = imgList.map((_, i) =>
+        `<div class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></div>`
+      ).join('');
+    } else {
+      dots.style.display = 'none';
+      container.querySelectorAll('.carousel-arrow').forEach(a => a.style.display = 'none');
+    }
+
+    let current = 0;
+    const total = imgList.length;
+    function show(idx) {
+      current = ((idx % total) + total) % total;
+      track.querySelectorAll('img').forEach((img, i) => img.classList.toggle('active', i === current));
+      dots.querySelectorAll('.carousel-dot').forEach((d, i) => d.classList.toggle('active', i === current));
+    }
+    container.querySelector('.prev').addEventListener('click', e => { e.stopPropagation(); show(current - 1); });
+    container.querySelector('.next').addEventListener('click', e => { e.stopPropagation(); show(current + 1); });
+    dots.querySelectorAll('.carousel-dot').forEach((d, i) =>
+      d.addEventListener('click', e => { e.stopPropagation(); show(i); })
+    );
+
+    // Click any image to open lightbox (skip for placeholder-only cards)
+    if (isReal) {
+      track.querySelectorAll('img').forEach(img => {
+        img.addEventListener('click', e => {
+          e.stopPropagation();
+          openLightbox(car, imgList, current);
+        });
+      });
+    } else {
+      track.querySelectorAll('img').forEach(img => { img.style.cursor = 'default'; });
+    }
+
+    if (total > 1) {
+      let timer = setInterval(() => show(current + 1), 6000);
+      container.addEventListener('mouseenter', () => clearInterval(timer));
+      container.addEventListener('mouseleave', () => { timer = setInterval(() => show(current + 1), 6000); });
+    }
+  }
+
+  // ---------- Lightbox ----------
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxMeta = document.getElementById('lightboxMeta');
+  let lightboxState = { car: null, images: [], index: 0 };
+  function openLightbox(car, images, startIdx) {
+    lightboxState = { car, images, index: startIdx || 0 };
+    renderLightbox();
+    lightbox.classList.add('open');
+  }
+  function renderLightbox() {
+    const { car, images, index } = lightboxState;
+    if (!images.length) return;
+    lightboxImg.src = images[index];
+    lightboxImg.alt = `${car.brand} ${car.model} photo ${index + 1}`;
+    lightboxMeta.textContent = `${car.brand} ${car.model} · Photo ${index + 1} of ${images.length}`;
+  }
+  window.lightboxStep = (delta) => {
+    const { images } = lightboxState;
+    if (!images.length) return;
+    lightboxState.index = ((lightboxState.index + delta) % images.length + images.length) % images.length;
+    renderLightbox();
+  };
+  window.closeLightbox = () => lightbox.classList.remove('open');
+  document.addEventListener('keydown', e => {
+    if (!lightbox.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    else if (e.key === 'ArrowLeft') lightboxStep(-1);
+    else if (e.key === 'ArrowRight') lightboxStep(1);
+  });
+
+  // ---------- Compare ----------
+  const COMPARE_MAX = 3;
+  const compareSet = new Set();
+  const compareBar = document.getElementById('compareBar');
+  const compareBarCount = document.getElementById('compareBarCount');
+  const compareBarChips = document.getElementById('compareBarChips');
+  const compareBarBtn = document.getElementById('compareBarBtn');
+
+  function toggleCompare(id) {
+    if (compareSet.has(id)) {
+      compareSet.delete(id);
+    } else {
+      if (compareSet.size >= COMPARE_MAX) return;
+      compareSet.add(id);
+    }
+    renderGrid();
+    updateCompareBar();
+  }
+  window.clearCompare = () => {
+    compareSet.clear();
+    renderGrid();
+    updateCompareBar();
+  };
+  function updateCompareBar() {
+    const n = compareSet.size;
+    compareBarCount.textContent = n === 0 ? '0 selected' : `${n} of ${COMPARE_MAX} selected`;
+    compareBarChips.innerHTML = [...compareSet].map(id => {
+      const c = CARS.find(x => x.id === id);
+      return `<span class="compare-chip">${c.brand} ${c.model} <button onclick="toggleCompare('${id}')" aria-label="Remove">×</button></span>`;
+    }).join('');
+    compareBarBtn.disabled = n < 2;
+    compareBar.classList.toggle('visible', n > 0);
+  }
+  window.toggleCompare = toggleCompare;
+
+  const compareModal = document.getElementById('compareModal');
+  const compareModalInner = document.getElementById('compareModalInner');
+
+  async function thumbFor(car) {
+    const imgs = await fetchCarImages(car.wikiTitle);
+    return imgs[0] || placeholderSVG(car.brand + ' ' + car.model);
+  }
+
+  window.openCompareModal = async () => {
+    const ids = [...compareSet];
+    if (ids.length < 2) return;
+    const cars = ids.map(id => CARS.find(c => c.id === id));
+    const rows = [
+      ['Price', c => money(c.priceNZD), 'min'],
+      ['Range (WLTP)', c => c.rangeKm + ' km', 'max'],
+      ['Battery', c => c.batteryKwh + ' kWh', null],
+      ['0–100 km/h', c => c.acceleration + ' s', 'min'],
+      ['Top speed', c => c.topSpeedKmh + ' km/h', 'max'],
+      ['Power', c => c.powerKw + ' kW', 'max'],
+      ['DC fast charge', c => c.dcFastChargeKw + ' kW', 'max'],
+      ['10–80% charge time', c => c.chargeMinutes + ' min', 'min'],
+      ['Drivetrain', c => c.drivetrain, null],
+      ['Body', c => c.bodyType, null],
+      ['Seats', c => c.seats, null],
+      ['Value', c => valueScore(c).toFixed(1) + ' km/$1k', 'max'],
+    ];
+
+    // Build skeleton first, then patch in thumbnails async
+    compareModalInner.style.setProperty('--cmp-cols', cars.length);
+    compareModalInner.innerHTML = `
+      <button class="modal-close" onclick="closeCompareModal()">×</button>
+      <div style="padding: 1.5rem 1.5rem 0.5rem;">
+        <h2 style="font-size: 1.4rem; font-weight: 800;">Compare ${cars.length} vehicles</h2>
+        <p style="color: var(--muted); font-size: 0.85rem; margin-top: 0.3rem;">Best value in each row is highlighted.</p>
+      </div>
+      <div class="compare-thumbs">
+        <div class="label">&nbsp;</div>
+        ${cars.map((c, i) => `
+          <div>
+            <div class="compare-thumb" data-thumb-idx="${i}">
+              <img src="${placeholderSVG(c.brand + ' ' + c.model)}" alt="${c.brand} ${c.model}">
+              <button class="remove" onclick="toggleCompare('${c.id}'); closeCompareModal();" title="Remove">×</button>
+            </div>
+            <div class="compare-thumb-name">
+              <div class="brand">${c.brand}</div>
+              <div class="model">${c.model}</div>
+              <div style="color:var(--muted); font-size:0.78rem; margin-top:0.1rem;">${c.variant || ''}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Spec</th>
+            ${cars.map(c => `<th style="color:var(--accent);">${c.brand} ${c.model}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(([label, fn, better]) => {
+            const values = cars.map(fn);
+            let bestIdx = -1;
+            if (better === 'min' || better === 'max') {
+              // pick best numeric value
+              const nums = cars.map(c => {
+                if (label === 'Price') return c.priceNZD;
+                if (label === 'Range (WLTP)') return c.rangeKm;
+                if (label === '0–100 km/h') return c.acceleration;
+                if (label === 'Top speed') return c.topSpeedKmh;
+                if (label === 'Power') return c.powerKw;
+                if (label === 'DC fast charge') return c.dcFastChargeKw;
+                if (label === '10–80% charge time') return c.chargeMinutes;
+                if (label === 'Value') return valueScore(c);
+                return NaN;
+              });
+              const target = better === 'min' ? Math.min(...nums) : Math.max(...nums);
+              bestIdx = nums.indexOf(target);
+            }
+            return `
+              <tr>
+                <th>${label}</th>
+                ${values.map((v, i) => `<td class="${i === bestIdx ? 'best' : ''}">${v}</td>`).join('')}
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+    compareModal.classList.add('open');
+
+    // Fetch thumbnails in parallel and patch in
+    cars.forEach(async (car, i) => {
+      const src = await thumbFor(car);
+      const img = compareModalInner.querySelector(`[data-thumb-idx="${i}"] img`);
+      if (img) img.src = src;
+    });
+  };
+  window.closeCompareModal = () => compareModal.classList.remove('open');
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && compareModal.classList.contains('open')) closeCompareModal();
+  });
+
+  // ---------- Card render ----------
+  function specRowFor(car) {
+    if (car.powertrain === 'BEV') {
+      return `
+        <div class="spec"><div class="spec-label">Range</div><div class="spec-value">${car.rangeKm} km</div></div>
+        <div class="spec"><div class="spec-label">Battery</div><div class="spec-value">${car.batteryKwh} kWh</div></div>
+        <div class="spec"><div class="spec-label">0–100</div><div class="spec-value">${car.acceleration}s</div></div>`;
+    }
+    if (car.powertrain === 'PHEV') {
+      return `
+        <div class="spec"><div class="spec-label">EV range</div><div class="spec-value">${car.electricRangeKm} km</div></div>
+        <div class="spec"><div class="spec-label">Battery</div><div class="spec-value">${car.batteryKwh} kWh</div></div>
+        <div class="spec"><div class="spec-label">0–100</div><div class="spec-value">${car.acceleration}s</div></div>`;
+    }
+    // HEV
+    const econ = car.fuelEconomyL100km != null ? car.fuelEconomyL100km.toFixed(1) : '—';
+    const combined = car.combinedRangeKm ? car.combinedRangeKm + ' km' : '—';
+    return `
+      <div class="spec"><div class="spec-label">Fuel use</div><div class="spec-value">${econ} L/100</div></div>
+      <div class="spec"><div class="spec-label">Total range</div><div class="spec-value">${combined}</div></div>
+      <div class="spec"><div class="spec-label">0–100</div><div class="spec-value">${car.acceleration}s</div></div>`;
+  }
+
+  function valueTooltip(car) {
+    if (car.powertrain === 'BEV') return 'Kilometres of electric range per NZ$1,000';
+    if (car.powertrain === 'PHEV') return 'Kilometres of electric range per NZ$1,000';
+    return 'Kilometres of combined range per NZ$1,000';
+  }
+
+  function renderCard(car) {
+    const score = valueScore(car);
+    const scorePct = score > 0 ? Math.min(100, ((score - minValue) / (maxValue - minValue)) * 100) : 0;
+    const el = document.createElement('div');
+    const classes = ['card'];
+    if (car.id === bestEvId) classes.push('best-value');
+    if (car.id === bestHybridId) classes.push('best-hybrid');
+    el.className = classes.join(' ');
+    const active = compareSet.has(car.id);
+    const disabled = !active && compareSet.size >= COMPARE_MAX;
+    const ptClass = car.powertrain.toLowerCase();
+    el.innerHTML = `
+      <div class="carousel" data-car="${car.id}">
+        <div class="carousel-track"></div>
+        <div class="carousel-loading">Loading photos</div>
+        <button class="carousel-arrow prev" aria-label="Previous">‹</button>
+        <button class="carousel-arrow next" aria-label="Next">›</button>
+        <div class="carousel-dots"></div>
+      </div>
+      <span class="powertrain-pill ${ptClass}">${car.powertrain}</span>
+      <button type="button" class="compare-toggle${active ? ' active' : ''}" data-id="${car.id}" aria-pressed="${active}" aria-disabled="${disabled}" title="${disabled ? 'Max 3 selected' : 'Add to compare'}">
+        <span>${active ? '✓' : '+'}</span><span>Compare</span>
+      </button>
+      <div class="card-body">
+        <div class="card-brand">${car.brand}</div>
+        <div class="card-title">${car.model}</div>
+        <div class="card-variant">${car.variant || ''}${car.tagline ? ' · ' + car.tagline : ''}</div>
+        ${car.id === bestEvId ? '<div class="best-banner ev">★ Best EV Value</div>' : ''}
+        ${car.id === bestHybridId ? '<div class="best-banner hev">★ Best Hybrid Value</div>' : ''}
+        <div class="specs">
+          ${specRowFor(car)}
+        </div>
+        <div class="value-bar" title="${valueTooltip(car)}">
+          <span class="value-bar-label">Value</span>
+          <div class="value-bar-track"><div class="value-bar-fill" style="width:${scorePct.toFixed(0)}%"></div></div>
+          <span class="value-bar-label">${score.toFixed(1)} km/$1k</span>
+        </div>
+        <div class="card-footer">
+          <div>
+            <span class="price-label">From</span>
+            <span class="price">${money(car.priceNZD)}</span>
+          </div>
+          <button class="btn" data-id="${car.id}">Details</button>
+        </div>
+      </div>
+    `;
+    el.querySelector('.btn').addEventListener('click', () => openModal(car));
+    el.querySelector('.compare-toggle').addEventListener('click', e => {
+      e.stopPropagation();
+      toggleCompare(car.id);
+    });
+    setupCarousel(el.querySelector('.carousel'), car);
+    return el;
+  }
+
+  // ---------- Modal ----------
+  const modal = document.getElementById('modal');
+  const modalInner = document.getElementById('modalInner');
+  function openModal(car) {
+    const opt = (val, unit, fallback = '—') =>
+      (val == null || val === '') ? fallback : `${val}${unit ? ' ' + unit : ''}`;
+    const specs = [
+      ['Powertrain', car.powertrain],
+      ['Price (NZD)', money(car.priceNZD)],
+      ['Electric range', opt(car.powertrain === 'HEV' ? 0 : (car.electricRangeKm ?? car.rangeKm), 'km')],
+      ['Combined range', opt(car.combinedRangeKm, 'km')],
+      ['Fuel economy', opt(car.fuelEconomyL100km, 'L/100km')],
+      ['Battery', opt(car.batteryKwh, 'kWh')],
+      ['0–100 km/h', opt(car.acceleration, 's')],
+      ['Top speed', opt(car.topSpeedKmh, 'km/h')],
+      ['Power', opt(car.powerKw, 'kW')],
+      ['DC fast charge', opt(car.dcFastChargeKw, 'kW')],
+      ['10–80% charge', opt(car.chargeMinutes, 'min')],
+      ['Drivetrain', car.drivetrain],
+      ['Body', car.bodyType],
+      ['Seats', car.seats],
+      ['Value score', valueScore(car).toFixed(2) + ' km/$1k'],
+    ];
+    modalInner.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div style="padding: 1.5rem 1.5rem 1rem;">
+        <div class="card-brand">${car.brand}</div>
+        <h2 style="font-size: 1.9rem; margin: 0.25rem 0;">${car.model}</h2>
+        <div class="card-variant">${car.variant || ''}</div>
+        ${car.tagline ? `<p style="color:var(--muted); margin-top:0.5rem;">${car.tagline}</p>` : ''}
+      </div>
+      <div class="modal-specs-grid">
+        ${specs.map(([k, v]) => `
+          <div class="modal-spec">
+            <div class="modal-spec-label">${k}</div>
+            <div class="modal-spec-value">${v}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="padding: 0 1.5rem 1.5rem; color: var(--muted); font-size: 0.8rem;">
+        More details: <a style="color: var(--accent);" href="https://en.wikipedia.org/wiki/${car.wikiTitle}" target="_blank" rel="noopener">Wikipedia</a>
+      </div>
+    `;
+    modal.classList.add('open');
+  }
+  window.closeModal = () => modal.classList.remove('open');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ---------- Grid render ----------
+  const grid = document.getElementById('grid');
+  const resultCount = document.getElementById('resultCount');
+
+  function filteredCars() {
+    const q = searchInput.value.trim().toLowerCase();
+    const brand = brandFilter.value;
+    const body = bodyFilter.value;
+    const drive = drivetrainFilter.value;
+    const seats = seatsFilter.value;
+    const powertrain = powertrainFilter.value;
+    const maxP = Number(priceMax.value);
+    let list = CARS.filter(c => {
+      if (powertrain && c.powertrain !== powertrain) return false;
+      if (brand && c.brand !== brand) return false;
+      if (body && c.bodyType !== body) return false;
+      if (drive && c.drivetrain !== drive) return false;
+      if (seats && String(c.seats) !== seats) return false;
+      if (c.priceNZD > maxP) return false;
+      if (q && !(c.brand + ' ' + c.model).toLowerCase().includes(q)) return false;
+      return true;
+    });
+    const sort = sortSelect.value;
+    list.sort((a, b) => {
+      switch (sort) {
+        case 'value-desc': return valueScore(b) - valueScore(a);
+        case 'price-asc': return a.priceNZD - b.priceNZD;
+        case 'price-desc': return b.priceNZD - a.priceNZD;
+        case 'range-desc': return b.rangeKm - a.rangeKm;
+        case 'accel-asc': return a.acceleration - b.acceleration;
+        case 'name': return (a.brand + a.model).localeCompare(b.brand + b.model);
+        default: return 0;
+      }
+    });
+    return list;
+  }
+
+  function renderGrid() {
+    const list = filteredCars();
+    resultCount.textContent = list.length === 1
+      ? '1 vehicle'
+      : `${list.length} vehicles`;
+    grid.innerHTML = '';
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="empty">No vehicles match your filters.</div>';
+      return;
+    }
+    list.forEach(car => grid.appendChild(renderCard(car)));
+  }
+
+  [searchInput, powertrainFilter, brandFilter, bodyFilter, drivetrainFilter, seatsFilter, sortSelect].forEach(el =>
+    el.addEventListener('input', renderGrid)
+  );
+  priceMax.addEventListener('input', () => { updatePriceMaxLabel(); renderGrid(); });
+
+  renderGrid();
+
+  // ---------- Charts ----------
+  let charts = [];
+  function chartColours() {
+    const css = getComputedStyle(document.body);
+    return {
+      text: css.getPropertyValue('--text').trim(),
+      muted: css.getPropertyValue('--muted').trim(),
+      border: css.getPropertyValue('--border').trim(),
+      accent: css.getPropertyValue('--accent').trim(),
+      accent2: css.getPropertyValue('--accent-2').trim(),
+      accent3: css.getPropertyValue('--accent-3').trim(),
+      warn: css.getPropertyValue('--warn').trim(),
+    };
+  }
+
+  function renderAllCharts() {
+    charts.forEach(c => c.destroy());
+    charts = [];
+    const c = chartColours();
+    Chart.defaults.color = c.muted;
+    Chart.defaults.borderColor = c.border;
+    Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+
+    // Price vs Range scatter (BEV only)
+    charts.push(new Chart(document.getElementById('scatterChart'), {
+      type: 'scatter',
+      data: {
+        datasets: [{
+          label: 'BEV models',
+          data: bevCars.map(car => ({ x: car.priceNZD, y: car.rangeKm, label: car.brand + ' ' + car.model })),
+          backgroundColor: c.accent,
+          borderColor: c.accent2,
+          pointRadius: 6,
+          pointHoverRadius: 9,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.raw.label} — ${money(ctx.raw.x)}, ${ctx.raw.y} km`
+            }
+          }
+        },
+        scales: {
+          x: { title: { display: true, text: 'Price (NZD)', color: c.muted }, ticks: { callback: v => 'NZ$' + (v/1000) + 'k' }, grid: { color: c.border } },
+          y: { title: { display: true, text: 'Range (km WLTP)', color: c.muted }, grid: { color: c.border } },
+        }
+      }
+    }));
+
+    // Average range by brand (BEV only)
+    const byBrand = {};
+    bevCars.forEach(car => { (byBrand[car.brand] ||= []).push(car.rangeKm); });
+    const brandEntries = Object.entries(byBrand)
+      .map(([b, arr]) => [b, arr.reduce((s,v)=>s+v,0)/arr.length])
+      .sort((a, b) => b[1] - a[1]);
+    charts.push(new Chart(document.getElementById('brandChart'), {
+      type: 'bar',
+      data: {
+        labels: brandEntries.map(e => e[0]),
+        datasets: [{
+          label: 'Avg range (km)',
+          data: brandEntries.map(e => Math.round(e[1])),
+          backgroundColor: c.accent,
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: c.border } }
+        }
+      }
+    }));
+
+    // Price distribution
+    const buckets = [
+      { label: '<$50k', min: 0, max: 49999 },
+      { label: '$50–70k', min: 50000, max: 69999 },
+      { label: '$70–90k', min: 70000, max: 89999 },
+      { label: '$90–120k', min: 90000, max: 119999 },
+      { label: '$120k+', min: 120000, max: Infinity },
+    ];
+    const bucketCounts = buckets.map(b => CARS.filter(car => car.priceNZD >= b.min && car.priceNZD <= b.max).length);
+    charts.push(new Chart(document.getElementById('priceHistChart'), {
+      type: 'bar',
+      data: {
+        labels: buckets.map(b => b.label),
+        datasets: [{
+          label: 'Number of models',
+          data: bucketCounts,
+          backgroundColor: [c.accent2, c.accent, c.accent3, c.warn, c.accent3],
+          borderRadius: 6,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: c.border }, ticks: { precision: 0 } }
+        }
+      }
+    }));
+
+    // Powertrain mix
+    const ptEntries = [
+      ['BEV', bevCars.length],
+      ['PHEV', phevCars.length],
+      ['HEV', hevCars.length],
+    ];
+    charts.push(new Chart(document.getElementById('bodyChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ptEntries.map(e => e[0]),
+        datasets: [{
+          data: ptEntries.map(e => e[1]),
+          backgroundColor: [c.accent, c.accent3, c.warn],
+          borderColor: c.border,
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'right' } },
+        cutout: '60%',
+      }
+    }));
+  }
+  renderAllCharts();
+
+  // ---------- Insights ----------
+  function buildInsights() {
+    const cheapest = [...CARS].sort((a,b) => a.priceNZD - b.priceNZD)[0];
+    const longestEvRange = [...bevCars].sort((a,b) => b.rangeKm - a.rangeKm)[0];
+    const quickest = [...CARS].sort((a,b) => a.acceleration - b.acceleration)[0];
+    const bestEv = CARS.find(c => c.id === bestEvId);
+    const bestHybrid = CARS.find(c => c.id === bestHybridId);
+    const longestPhev = [...phevCars].sort((a,b) => (b.electricRangeKm||0) - (a.electricRangeKm||0))[0];
+    const bestEcon = [...hevCars].filter(c => c.fuelEconomyL100km).sort((a,b) => a.fuelEconomyL100km - b.fuelEconomyL100km)[0];
+
+    const items = [
+      { icon: '💸', title: 'Cheapest way in',
+        html: `<strong>${cheapest.brand} ${cheapest.model}</strong> at ${money(cheapest.priceNZD)} — <strong>${cheapest.powertrain}</strong>.` },
+      bestEv && { icon: '🔋', title: 'Longest-range EV',
+        html: `<strong>${longestEvRange.brand} ${longestEvRange.model}</strong> — ${longestEvRange.rangeKm} km WLTP.` },
+      longestPhev && { icon: '🔌', title: 'Best PHEV electric range',
+        html: `<strong>${longestPhev.brand} ${longestPhev.model}</strong> — ${longestPhev.electricRangeKm} km on electric alone.` },
+      bestEcon && { icon: '⛽', title: 'Most efficient hybrid',
+        html: `<strong>${bestEcon.brand} ${bestEcon.model}</strong> — ${bestEcon.fuelEconomyL100km.toFixed(1)} L/100km.` },
+      { icon: '⚡', title: 'Quickest off the mark',
+        html: `<strong>${quickest.brand} ${quickest.model}</strong> hits 100 km/h in ${quickest.acceleration}s.` },
+      bestEv && { icon: '🏆', title: 'Top EV value',
+        html: `<strong>${bestEv.brand} ${bestEv.model}</strong> — ${valueScore(bestEv).toFixed(1)} km per NZ$1,000.` },
+      bestHybrid && { icon: '🥇', title: 'Top hybrid value',
+        html: `<strong>${bestHybrid.brand} ${bestHybrid.model}</strong> — ${valueScore(bestHybrid).toFixed(1)} km per NZ$1,000.` },
+      { icon: '🏭', title: 'Market coverage',
+        html: `<strong>${new Set(CARS.map(c => c.brand)).size} brands</strong> across <strong>${CARS.length} electrified models</strong> — BEV ${bevCars.length}, PHEV ${phevCars.length}, HEV ${hevCars.length}.` },
+    ].filter(Boolean);
+
+    document.getElementById('insightsGrid').innerHTML = items.map(i => `
+      <div class="insight">
+        <div class="insight-icon">${i.icon}</div>
+        <h4>${i.title}</h4>
+        <p>${i.html}</p>
+      </div>
+    `).join('');
+  }
+  buildInsights();
+</script>
+</body>
+</html>

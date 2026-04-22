@@ -1,0 +1,5 @@
+node_modules/
+cars.js.backup
+.DS_Store
+*.log
+data/

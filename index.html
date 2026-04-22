@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElectriVe NZ — New Zealand's EV Marketplace</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0a0e1a;
+    --bg-2: #131a2b;
+    --card: #18213a;
+    --border: #233050;
+    --text: #e7ecf5;
+    --muted: #8892a8;
+    --accent: #00d4ff;
+    --accent-2: #00ff9d;
+    --danger: #ff5a7a;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .container { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; }
+
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10, 14, 26, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1400px; margin: 0 auto; padding: 1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .logo {
+    font-size: 1.35rem; font-weight: 700; letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .tagline { color: var(--muted); font-size: 0.85rem; }
+
+  .hero {
+    padding: 4rem 0 2rem;
+    background: radial-gradient(ellipse at top, rgba(0, 212, 255, 0.08), transparent 60%);
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700; letter-spacing: -1px; margin-bottom: 0.75rem;
+  }
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p { color: var(--muted); font-size: 1.05rem; max-width: 640px; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem; margin-top: 2rem;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 1.25rem; border-radius: 12px;
+  }
+  .stat-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 0.35rem; color: var(--accent); }
+
+  .controls {
+    margin: 2.5rem 0 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .controls input, .controls select {
+    background: var(--card); border: 1px solid var(--border);
+    color: var(--text); padding: 0.75rem 1rem;
+    border-radius: 8px; font-size: 0.9rem;
+    font-family: inherit; width: 100%;
+  }
+  .controls input:focus, .controls select:focus {
+    outline: none; border-color: var(--accent);
+  }
+  @media (max-width: 720px) {
+    .controls { grid-template-columns: 1fr 1fr; }
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden;
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    display: flex; flex-direction: column;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 40px rgba(0, 212, 255, 0.15);
+  }
+
+  .carousel {
+    position: relative; width: 100%; aspect-ratio: 16 / 10;
+    background: #0f1626; overflow: hidden;
+  }
+  .carousel-track {
+    position: absolute; inset: 0;
+  }
+  .carousel img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%; object-fit: cover;
+    opacity: 0; transition: opacity 0.5s ease-in-out;
+  }
+  .carousel img.active { opacity: 1; }
+
+  .carousel-loading {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); font-size: 0.85rem;
+  }
+  .carousel-loading::before {
+    content: ''; width: 28px; height: 28px;
+    border: 2px solid var(--border); border-top-color: var(--accent);
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    margin-right: 0.5rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .carousel-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.55); color: white;
+    border: none; width: 36px; height: 36px; border-radius: 50%;
+    cursor: pointer; font-size: 1rem; z-index: 2;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s, background 0.2s;
+  }
+  .carousel:hover .carousel-arrow { opacity: 1; }
+  .carousel-arrow:hover { background: rgba(0, 0, 0, 0.85); }
+  .carousel-arrow.prev { left: 8px; }
+  .carousel-arrow.next { right: 8px; }
+
+  .carousel-dots {
+    position: absolute; bottom: 10px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 6px; z-index: 2;
+  }
+  .carousel-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255, 255, 255, 0.4); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .carousel-dot.active {
+    background: var(--accent); width: 20px; border-radius: 4px;
+  }
+
+  .badge {
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    background: rgba(0, 212, 255, 0.15);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 0.3rem 0.7rem; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    backdrop-filter: blur(4px);
+  }
+
+  .card-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+  .card-brand {
+    color: var(--accent); font-size: 0.7rem;
+    text-transform: uppercase; letter-spacing: 1px; font-weight: 700;
+  }
+  .card-title {
+    font-size: 1.35rem; font-weight: 700; margin: 0.3rem 0;
+  }
+  .card-variant { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .card-tagline { color: var(--muted); font-size: 0.85rem; font-style: italic; margin-bottom: 1rem; }
+
+  .specs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem; margin: 1rem 0;
+    padding: 1rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .spec { text-align: center; }
+  .spec-label { color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
+  .spec-value { font-weight: 700; font-size: 0.95rem; margin-top: 0.2rem; }
+
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: auto; padding-top: 1rem;
+  }
+  .price {
+    font-size: 1.4rem; font-weight: 700;
+    color: var(--accent-2);
+  }
+  .price-label { font-size: 0.7rem; color: var(--muted); display: block; }
+
+  .btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0a0e1a; border: none;
+    padding: 0.55rem 1rem; border-radius: 8px;
+    font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(0, 212, 255, 0.3);
+  }
+
+  /* Modal */
+  .modal {
+    position: fixed; inset: 0;
+    background: rgba(5, 8, 16, 0.85);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 1rem;
+    backdrop-filter: blur(6px);
+  }
+  .modal.open { display: flex; }
+  .modal-inner {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; max-width: 900px; width: 100%;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-close {
+    position: sticky; top: 0; float: right;
+    background: rgba(0, 0, 0, 0.6); color: white;
+    border: none; width: 36px; height: 36px; border-radius: 50%;
+    cursor: pointer; font-size: 1.2rem; margin: 0.75rem;
+    z-index: 10;
+  }
+  .modal-specs-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 1rem; padding: 1.5rem;
+  }
+  .modal-spec {
+    background: var(--bg-2); padding: 1rem; border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .modal-spec-label { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; }
+  .modal-spec-value { font-weight: 700; font-size: 1.1rem; margin-top: 0.3rem; }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 0;
+    color: var(--muted); font-size: 0.85rem;
+    text-align: center;
+  }
+  footer strong { color: var(--text); }
+
+  .empty {
+    grid-column: 1 / -1; text-align: center;
+    padding: 4rem 1rem; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">⚡ ElectriVe NZ</div>
+    <div class="tagline">New Zealand electrified vehicle marketplace</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>Every electrified vehicle <span>in New Zealand</span></h1>
+    <p>Compare specs, range and NZD pricing across electric, plug-in hybrid and hybrid vehicles on sale in NZ. Photos pulled live so you always see the actual car.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</section>
+
+<section class="container">
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search by brand or model…">
+    <select id="powertrain-filter">
+      <option value="">All powertrains</option>
+      <option value="BEV">Electric (BEV)</option>
+      <option value="PHEV">Plug-in hybrid</option>
+      <option value="HEV">Hybrid (HEV)</option>
+    </select>
+    <select id="brand-filter"><option value="">All brands</option></select>
+    <select id="sort">
+      <option value="price-asc">Price: low → high</option>
+      <option value="price-desc">Price: high → low</option>
+      <option value="range-desc">Range: longest first</option>
+      <option value="name">Name (A–Z)</option>
+    </select>
+    <select id="body-filter"><option value="">All body types</option></select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="modal" id="modal" onclick="if(event.target===this) closeModal()">
+  <div class="modal-inner" id="modal-inner"></div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>Data last verified <strong id="last-verified">—</strong>. Prices are indicative NZD RRP. Always confirm with the manufacturer's NZ website before purchase.</p>
+    <p style="margin-top: 0.5rem;">Images courtesy of Wikipedia / Wikimedia Commons contributors.</p>
+  </div>
+</footer>
+
+<script src="cars.js?v=3"></script>
+<script>
+  const grid = document.getElementById('grid');
+  const searchInput = document.getElementById('search');
+  const brandFilter = document.getElementById('brand-filter');
+  const bodyFilter = document.getElementById('body-filter');
+  const sortSelect = document.getElementById('sort');
+  const powertrainFilter = document.getElementById('powertrain-filter');
+  const statsEl = document.getElementById('stats');
+  const modal = document.getElementById('modal');
+  const modalInner = document.getElementById('modal-inner');
+
+  document.getElementById('last-verified').textContent = DATA_META.lastVerified;
+
+  // Populate filters
+  const brands = [...new Set(CARS.map(c => c.brand))].sort();
+  brands.forEach(b => brandFilter.add(new Option(b, b)));
+  const bodies = [...new Set(CARS.map(c => c.bodyType))].sort();
+  bodies.forEach(b => bodyFilter.add(new Option(b, b)));
+
+  // Stats
+  const bevCount = CARS.filter(c => c.powertrain === 'BEV').length;
+  const phevCount = CARS.filter(c => c.powertrain === 'PHEV').length;
+  const hevCount = CARS.filter(c => c.powertrain === 'HEV').length;
+  const stats = [
+    { label: 'Models', value: CARS.length },
+    { label: 'Electric', value: bevCount },
+    { label: 'Plug-in', value: phevCount },
+    { label: 'Hybrid', value: hevCount },
+    { label: 'Cheapest', value: 'NZ$' + Math.min(...CARS.map(c => c.priceNZD)).toLocaleString() },
+  ];
+  statsEl.innerHTML = stats.map(s => `
+    <div class="stat">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.value}</div>
+    </div>
+  `).join('');
+
+  // In-memory image cache so we don't re-fetch if the user filters
+  const imageCache = new Map();
+
+  // Fetch 3–6 real images for a car from Wikipedia's media-list API.
+  async function fetchCarImages(wikiTitle) {
+    if (imageCache.has(wikiTitle)) return imageCache.get(wikiTitle);
+    const url = `https://en.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(wikiTitle)}`;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('status ' + res.status);
+      const data = await res.json();
+      const BAD_KW = ['logo','icon','diagram','schematic','map','chart','sketch','drawing','concept','prototype','rendering','people','crowd','queue','line_to','event','unveil','reveal','presentation','press_conference','auto_show','factory','assembly','production_line','manufacturing','supercharger','charging_station','ceo','elon','patent','spy_shot'];
+      const imgs = (data.items || [])
+        .filter(it => {
+          if (it.type !== 'image') return false;
+          if (!it.srcset || it.srcset.length === 0) return false;
+          if (it.showInGallery === false) return false;
+          const title = (it.title || '').toLowerCase();
+          if (title.endsWith('.svg')) return false;
+          if (BAD_KW.some(kw => title.includes(kw))) return false;
+          return true;
+        })
+        .slice(0, 6)
+        .map(it => {
+          // Pick highest-scale variant; URLs start with //
+          const best = it.srcset[it.srcset.length - 1].src;
+          return best.startsWith('//') ? 'https:' + best : best;
+        });
+      imageCache.set(wikiTitle, imgs);
+      return imgs;
+    } catch (err) {
+      console.warn('Image fetch failed for', wikiTitle, err);
+      imageCache.set(wikiTitle, []);
+      return [];
+    }
+  }
+
+  function placeholderSVG(label) {
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 250'>
+      <rect width='400' height='250' fill='#131a2b'/>
+      <text x='50%' y='50%' fill='#8892a8' font-family='sans-serif' font-size='16' text-anchor='middle' dominant-baseline='middle'>${label}</text>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  function money(n) { return 'NZ$' + n.toLocaleString(); }
+
+  function specRow(car) {
+    if (car.powertrain === 'HEV') {
+      const econ = car.fuelEconomyL100km != null ? car.fuelEconomyL100km.toFixed(1) : '—';
+      const combined = car.combinedRangeKm ? car.combinedRangeKm + ' km' : '—';
+      return `
+        <div class="spec"><div class="spec-label">Fuel use</div><div class="spec-value">${econ} L/100</div></div>
+        <div class="spec"><div class="spec-label">Total range</div><div class="spec-value">${combined}</div></div>
+        <div class="spec"><div class="spec-label">0–100</div><div class="spec-value">${car.acceleration}s</div></div>`;
+    }
+    const rangeLabel = car.powertrain === 'PHEV' ? 'EV range' : 'Range';
+    const rangeKm = car.powertrain === 'PHEV' ? car.electricRangeKm : car.rangeKm;
+    return `
+      <div class="spec"><div class="spec-label">${rangeLabel}</div><div class="spec-value">${rangeKm} km</div></div>
+      <div class="spec"><div class="spec-label">Battery</div><div class="spec-value">${car.batteryKwh} kWh</div></div>
+      <div class="spec"><div class="spec-label">0–100</div><div class="spec-value">${car.acceleration}s</div></div>`;
+  }
+
+  function renderCard(car) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    const ptLabel = { BEV: 'Electric', PHEV: 'Plug-in hybrid', HEV: 'Hybrid' }[car.powertrain] || car.powertrain;
+    el.innerHTML = `
+      <div class="carousel" data-car="${car.id}">
+        <div class="badge">${ptLabel}</div>
+        <div class="carousel-track"></div>
+        <div class="carousel-loading">Loading photos</div>
+        <button class="carousel-arrow prev" aria-label="Previous">‹</button>
+        <button class="carousel-arrow next" aria-label="Next">›</button>
+        <div class="carousel-dots"></div>
+      </div>
+      <div class="card-body">
+        <div class="card-brand">${car.brand}</div>
+        <div class="card-title">${car.model}</div>
+        <div class="card-variant">${car.variant || ''}${car.tagline ? ' · ' + car.tagline : ''}</div>
+        <div class="specs">
+          ${specRow(car)}
+        </div>
+        <div class="card-footer">
+          <div>
+            <span class="price-label">From</span>
+            <span class="price">${money(car.priceNZD)}</span>
+          </div>
+          <button class="btn" data-id="${car.id}">View details</button>
+        </div>
+      </div>
+    `;
+
+    el.querySelector('.btn').addEventListener('click', () => openModal(car));
+    setupCarousel(el.querySelector('.carousel'), car);
+    return el;
+  }
+
+  async function setupCarousel(container, car) {
+    const track = container.querySelector('.carousel-track');
+    const dots = container.querySelector('.carousel-dots');
+    const loading = container.querySelector('.carousel-loading');
+
+    const wikiImages = await fetchCarImages(car.wikiTitle);
+    loading.remove();
+
+    const imgList = [];
+    if (car.heroImage) imgList.push(car.heroImage);
+    for (const src of wikiImages) if (!imgList.includes(src)) imgList.push(src);
+    if (imgList.length === 0) imgList.push(placeholderSVG(car.brand + ' ' + car.model));
+
+    track.innerHTML = imgList.map((src, i) => `
+      <img src="${src}" alt="${car.brand} ${car.model} photo ${i + 1}"
+           class="${i === 0 ? 'active' : ''}" loading="lazy"
+           onerror="this.style.display='none'">
+    `).join('');
+
+    if (imgList.length > 1) {
+      dots.innerHTML = imgList.map((_, i) =>
+        `<div class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}"></div>`
+      ).join('');
+    } else {
+      dots.style.display = 'none';
+      container.querySelectorAll('.carousel-arrow').forEach(a => a.style.display = 'none');
+    }
+
+    let current = 0;
+    const total = imgList.length;
+
+    function show(idx) {
+      current = ((idx % total) + total) % total;
+      track.querySelectorAll('img').forEach((img, i) => {
+        img.classList.toggle('active', i === current);
+      });
+      dots.querySelectorAll('.carousel-dot').forEach((d, i) => {
+        d.classList.toggle('active', i === current);
+      });
+    }
+
+    container.querySelector('.prev').addEventListener('click', e => { e.stopPropagation(); show(current - 1); });
+    container.querySelector('.next').addEventListener('click', e => { e.stopPropagation(); show(current + 1); });
+    dots.querySelectorAll('.carousel-dot').forEach((d, i) => {
+      d.addEventListener('click', e => { e.stopPropagation(); show(i); });
+    });
+
+    // Auto-rotate every 6s, pause on hover
+    if (total > 1) {
+      let timer = setInterval(() => show(current + 1), 6000);
+      container.addEventListener('mouseenter', () => clearInterval(timer));
+      container.addEventListener('mouseleave', () => { timer = setInterval(() => show(current + 1), 6000); });
+    }
+  }
+
+  function openModal(car) {
+    const specs = [
+      ['Price (NZD)', money(car.priceNZD)],
+      ['Range (WLTP)', car.rangeKm + ' km'],
+      ['Battery', car.batteryKwh + ' kWh'],
+      ['0–100 km/h', car.acceleration + ' s'],
+      ['Top speed', car.topSpeedKmh + ' km/h'],
+      ['Power', car.powerKw + ' kW'],
+      ['DC fast charge', car.dcFastChargeKw + ' kW'],
+      ['10–80% charge', car.chargeMinutes + ' min'],
+      ['Drivetrain', car.drivetrain],
+      ['Body', car.bodyType],
+      ['Seats', car.seats],
+    ];
+    modalInner.innerHTML = `
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <div style="padding: 1.5rem;">
+        <div class="card-brand">${car.brand}</div>
+        <h2 style="font-size: 1.8rem; margin: 0.25rem 0;">${car.model}</h2>
+        <div class="card-variant">${car.variant || ''}</div>
+        ${car.tagline ? `<p style="color:var(--muted); margin-top:0.5rem;">${car.tagline}</p>` : ''}
+      </div>
+      <div class="modal-specs-grid">
+        ${specs.map(([k, v]) => `
+          <div class="modal-spec">
+            <div class="modal-spec-label">${k}</div>
+            <div class="modal-spec-value">${v}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="padding: 0 1.5rem 1.5rem; color: var(--muted); font-size: 0.8rem;">
+        See more: <a style="color: var(--accent);" href="https://en.wikipedia.org/wiki/${car.wikiTitle}" target="_blank" rel="noopener">Wikipedia</a>
+      </div>
+    `;
+    modal.classList.add('open');
+  }
+  window.closeModal = () => modal.classList.remove('open');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // Filter / sort / render
+  function renderGrid() {
+    const q = searchInput.value.trim().toLowerCase();
+    const brand = brandFilter.value;
+    const body = bodyFilter.value;
+    const powertrain = powertrainFilter.value;
+    const sort = sortSelect.value;
+
+    let list = CARS.filter(c => {
+      if (powertrain && c.powertrain !== powertrain) return false;
+      if (brand && c.brand !== brand) return false;
+      if (body && c.bodyType !== body) return false;
+      if (q && !(c.brand + ' ' + c.model).toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    // Effective range for sorting — use combined range for HEV, range for BEV/PHEV
+    const rangeOf = c => c.powertrain === 'HEV' ? (c.combinedRangeKm || 0) : (c.rangeKm || 0);
+    list.sort((a, b) => {
+      switch (sort) {
+        case 'price-asc': return a.priceNZD - b.priceNZD;
+        case 'price-desc': return b.priceNZD - a.priceNZD;
+        case 'range-desc': return rangeOf(b) - rangeOf(a);
+        case 'name': return (a.brand + a.model).localeCompare(b.brand + b.model);
+        default: return 0;
+      }
+    });
+
+    grid.innerHTML = '';
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="empty">No cars match your filters.</div>';
+      return;
+    }
+    list.forEach(car => grid.appendChild(renderCard(car)));
+  }
+
+  [searchInput, brandFilter, bodyFilter, powertrainFilter, sortSelect].forEach(el =>
+    el.addEventListener('input', renderGrid)
+  );
+
+  renderGrid();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "name": "electrive-api",
+  "version": "1.0.0",
+  "description": "ElectriVe - Premium EV Marketplace with Daily Data Updates",
+  "main": "electrive_api_server.js",
+  "scripts": {
+    "start": "node electrive_api_server.js",
+    "dev": "nodemon electrive_api_server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "EV",
+    "electric-vehicles",
+    "marketplace",
+    "New Zealand",
+    "API"
+  ],
+  "author": "ElectriVe Team",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cors": "^2.8.5",
+    "cron": "^2.4.0",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "cheerio": "^1.2.0",
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  }
+}
